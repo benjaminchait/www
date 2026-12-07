@@ -1,3 +1,8 @@
+/* Lets the browser match scrollbars and form controls to dark mode */
+:root {
+  color-scheme: light dark;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   line-height: 1.6em;
