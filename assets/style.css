@@ -1,8 +1,13 @@
+/* Lets the browser match scrollbars and form controls to dark mode */
+:root {
+  color-scheme: light dark;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  line-height: 1.5em;
+  line-height: 1.6em;
   color: #222;
-  max-width: 40rem;
+  max-width: 42rem;
   padding: 2rem;
   margin: auto;
   background: #fafafa;
@@ -12,6 +17,8 @@ img {
   display: block;
   max-width: 100%;
   margin-bottom: 1em;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #eee;
 }
 
 img[style*="width"] {
@@ -20,7 +27,12 @@ img[style*="width"] {
 }
 
 a {
-  color: #0074D9;
+  color: #0068c4;
+}
+
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 h1, h2, strong {
@@ -54,13 +66,16 @@ li {
   margin-bottom: 0.66em;
 }
 
+/* Dividers are a short rule, not a full-width line */
 hr {
   border: 0px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid #bbb;
+  width: 3rem;
+  margin-left: 0;
 }
 
-.muted {
-  color: #aaa;
+.muted, .posts .date {
+  color: #666;
   text-decoration: none;
 }
 
@@ -73,10 +88,41 @@ hr {
   font-size: .8em;
 }
 
+ul.more-space, .posts {
+  list-style: none;
+  padding: 0;
+}
+
+.posts li {
+  margin: 0;
+  padding: .5em 0;
+  border: 0 solid #eee;
+  border-top-width: 1px;
+}
+
+.posts li:last-child {
+  border-bottom-width: 1px;
+}
+
+.posts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.posts .date {
+  white-space: nowrap;
+  font-size: .85em;
+}
+
 @media (prefers-color-scheme: dark) {
   body {
     color: #fafafa;
     background: #222;
+  }
+
+  a {
+    color: #66b0ff;
   }
 
   h1, h2, strong {
@@ -84,11 +130,23 @@ hr {
   }
 
   hr {
-    border-top: 1px solid #383838;
+    border-top: 1px solid #555;
+  }
+
+  .posts li {
+    border-color: #383838;
   }
 
   img {
+    box-shadow: 0 0 0 1px #383838;
+  }
+
+  img:not([style*="border-radius"]) {
     filter: brightness(.8) contrast(1.2);
+  }
+
+  .muted, .posts .date {
+    color: #aaa;
   }
 
   .not-muted {
