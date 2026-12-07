@@ -105,9 +105,9 @@ Newsletter assets (images, etc.) are stored in [benjaminchait/newsletter](https:
 
 A post opts into an Apple MapKit JS map with a `map:` block in its front matter (`lat`, `lng`, `name`, optional `latSpan`/`lngSpan` in degrees, default `0.5`). `_includes/head.njk` loads Apple's script only on those posts, and `_includes/post.njk` renders the map after the content.
 
-- The token comes from `_data/mapkitToken.js`, which reads a build variable: `MAPKIT_TOKEN_PRODUCTION` on `main` builds, `MAPKIT_TOKEN_PREVIEW` everywhere else (branch previews, local dev). Workers Builds sets `WORKERS_CI_BRANCH`, which picks between them.
-- Both are domain-restricted tokens made in the Apple Developer portal (Maps → Tokens), with an expiry. No Apple private key goes in the build or the repo. Never commit a token.
-- With no token, or an expired one, posts build without a map. The build log warns when a token has less than 30 days left.
+- Tokens come from `src/worker.js` at `/mapkit/token`: signed per request, valid for 30 minutes, and locked (`origin`) to the hostname that served the page. Only `benjaminchait.net`, its `workers.dev` and preview hostnames, and `localhost` get one. MapKit asks for a new token when one expires.
+- The Apple Maps key lives only in Worker secrets: `APPLE_MAPS_TEAM_ID`, `APPLE_MAPS_KEY_ID`, `APPLE_MAPS_PRIVATE_KEY` (the `.p8` file's PEM text). Never commit them. For local dev, put them in `.dev.vars` (git-ignored) and run `npm run preview`.
+- Without the secrets the endpoint returns 503 and the page removes the empty map box, so posts still read fine.
 
 ## Styling
 

@@ -7,9 +7,11 @@ layout: default.njk
 <p class="muted small">{{ page.date | dateFormat }}</p>
 {{ content | safe }}
 
-{% if map and mapkitToken %}
+{% if map %}
 <div id="post-map" class="map-embed" role="region" aria-label="Map: {{ map.name }}"></div>
 <script type="module">
+  const el = document.getElementById("post-map");
+
   const mapKitReady = async () => {
     if (!window.mapkit || window.mapkit.loadedLibraries.length === 0) {
       await new Promise((resolve) => { window.initMapKit = resolve; });
@@ -19,9 +21,20 @@ layout: default.njk
 
   const main = async () => {
     await mapKitReady();
+    // Short-lived tokens come from this site's Worker. MapKit asks again when one expires.
+    mapkit.init({
+      authorizationCallback: (done) => {
+        fetch("/mapkit/token", { cache: "no-store" })
+          .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+          .then(done)
+          .catch(() => el.remove());
+      },
+    });
+    mapkit.addEventListener("error", () => el.remove());
+
     const coordinate = new mapkit.Coordinate({{ map.lat }}, {{ map.lng }});
     const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const mapInstance = new mapkit.Map("post-map", {
+    const mapInstance = new mapkit.Map(el, {
       colorScheme: dark ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light,
     });
     const marker = new mapkit.MarkerAnnotation(coordinate, { title: {{ map.name | dump | safe }} });
@@ -34,7 +47,7 @@ layout: default.njk
     );
   };
 
-  main();
+  main().catch(() => el.remove());
 </script>
 {% endif %}
 

@@ -48,11 +48,10 @@
         endpoint: "/pio/api/event"
     })
   </script>
-{% if map and mapkitToken %}
+{% if map %}
   <script src="https://cdn.apple-mapkit.com/mk/6/mapkit.core.js"
     crossorigin async
     data-callback="initMapKit"
-    data-libraries="map,annotations"
-    data-token="{{ mapkitToken }}"></script>
+    data-libraries="map,annotations"></script>
 {% endif %}
 </head>

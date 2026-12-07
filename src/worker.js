@@ -42,6 +42,84 @@ function analyticsOff(request) {
   });
 }
 
+// MapKit JS tokens for posts with a map. The page asks for one when MapKit needs it,
+// and again when it expires. Each token lasts 30 minutes and only works on the
+// hostname that served the page. The Apple Maps key stays in Worker secrets
+// (APPLE_MAPS_TEAM_ID, APPLE_MAPS_KEY_ID, APPLE_MAPS_PRIVATE_KEY); without them,
+// this returns 503 and posts show no map.
+const MAPKIT_TOKEN_PATH = "/mapkit/token";
+const MAPKIT_TOKEN_SECONDS = 30 * 60;
+
+// Hostnames allowed to get a token: the site, its workers.dev and preview URLs
+// (behind Cloudflare Access), and local dev.
+function mapkitHostAllowed(hostname) {
+  return (
+    hostname === "benjaminchait.net" ||
+    hostname === "www.benjaminchait.workers.dev" ||
+    hostname.endsWith("-www.benjaminchait.workers.dev") ||
+    hostname === "localhost" ||
+    hostname === "127.0.0.1"
+  );
+}
+
+let mapkitKey; // { pem, key }: the imported signing key, reused within an isolate
+
+async function mapkitSigningKey(pem) {
+  if (mapkitKey && mapkitKey.pem === pem) return mapkitKey.key;
+  const body = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey(
+    "pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]
+  );
+  mapkitKey = { pem, key };
+  return key;
+}
+
+function base64url(input) {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function mapkitToken(request, env, url) {
+  const noStore = { "Cache-Control": "no-store" };
+  if (request.method !== "GET") {
+    return new Response("Method not allowed", { status: 405, headers: { ...noStore, Allow: "GET" } });
+  }
+  if (!mapkitHostAllowed(url.hostname)) {
+    return new Response("Not found", { status: 404, headers: noStore });
+  }
+  const { APPLE_MAPS_TEAM_ID, APPLE_MAPS_KEY_ID, APPLE_MAPS_PRIVATE_KEY } = env;
+  if (!APPLE_MAPS_TEAM_ID || !APPLE_MAPS_KEY_ID || !APPLE_MAPS_PRIVATE_KEY) {
+    return new Response("Maps not configured", { status: 503, headers: noStore });
+  }
+
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const header = { alg: "ES256", kid: APPLE_MAPS_KEY_ID, typ: "JWT" };
+    const payload = {
+      iss: APPLE_MAPS_TEAM_ID,
+      iat: now,
+      exp: now + MAPKIT_TOKEN_SECONDS,
+      scope: "mapkit_js",
+      origin: url.hostname,
+    };
+    const signingInput = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(payload))}`;
+    // WebCrypto's ECDSA signature is already the raw r||s form that ES256 needs.
+    const signature = await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      await mapkitSigningKey(APPLE_MAPS_PRIVATE_KEY),
+      new TextEncoder().encode(signingInput)
+    );
+    return new Response(`${signingInput}.${base64url(signature)}`, {
+      headers: { ...noStore, "Content-Type": "text/plain" },
+    });
+  } catch {
+    return new Response("Maps unavailable", { status: 503, headers: noStore });
+  }
+}
+
 const VIDEO_PREFIX = "/assets/video/";
 
 // Serve a video from the R2 "www-video" bucket, with Range support so browsers can
@@ -88,6 +166,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if (path === MAPKIT_TOKEN_PATH) return mapkitToken(request, env, url);
 
     if (path.startsWith(VIDEO_PREFIX)) {
       let key;
