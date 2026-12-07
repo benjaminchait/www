@@ -66,16 +66,12 @@ li {
   margin-bottom: 0.66em;
 }
 
+/* Dividers are a short rule, not a full-width line */
 hr {
   border: 0px;
-  border-top: 1px solid #eee;
-}
-
-/* Home only: a short rule above "Recent posts" instead of a full-width one */
-header + main hr {
+  border-top: 1px solid #bbb;
   width: 3rem;
   margin-left: 0;
-  border-top-color: #bbb;
 }
 
 .muted, .posts .date {
@@ -134,11 +130,7 @@ ul.more-space, .posts {
   }
 
   hr {
-    border-top: 1px solid #383838;
-  }
-
-  header + main hr {
-    border-top-color: #555;
+    border-top: 1px solid #555;
   }
 
   .posts li {
