@@ -88,6 +88,25 @@ hr {
   font-size: .8em;
 }
 
+.hdr {
+  display: flex;
+  align-items: center;
+  gap: 1.25em;
+  margin-bottom: 1.25em;
+}
+
+.hdr img {
+  flex: none;
+}
+
+.hdr h1 {
+  margin: 0;
+}
+
+.hdr .tag {
+  margin: .3em 0 0;
+}
+
 ul.more-space, .posts {
   list-style: none;
   padding: 0;

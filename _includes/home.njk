@@ -1,8 +1,14 @@
 ---
 layout: default.njk
 ---
-<header>
-  <h1>{{ site.title }}</h1>
+<header class="hdr">
+  <img src="/assets/img/memoji.jpeg" alt="Benjamin memoji" style="width: 5.5rem; border-radius: 50%; margin: 0;">
+  <div>
+    <h1>{{ site.title }}</h1>
+    {%- if tagline %}
+    <p class="tag">{{ tagline }}</p>
+    {%- endif %}
+  </div>
 </header>
 
 <main>
@@ -15,8 +21,8 @@ layout: default.njk
     <h2>{{ list_title or "Recent posts" }}</h2>
     <ul class="more-space">
       {%- set recentPosts = collections.posts | reverse %}
-      {%- for post in recentPosts.slice(0, 3) %}
-      <li><a class="post-link" href="{{ post.url | stripTrailingSlash }}">{{ post.data.title }}</a></li>
+      {%- for post in recentPosts.slice(0, 5) %}
+      <li><a class="post-link" href="{{ post.url | stripTrailingSlash }}">{{ post.data.title }}</a>{% if post.data.description %}<br><span class="muted small">{{ post.data.description }}</span>{% endif %}</li>
       {%- endfor %}
     </ul>
   {% endif %}

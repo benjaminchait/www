@@ -1,10 +1,7 @@
 ---
 layout: home.njk
+tagline: I build and scale tech organizations, and empower teams to deliver meaningful outcomes.
 ---
-![Benjamin memoji](/assets/img/memoji.jpeg){:style="float: left; width: 9rem; border-radius: 50%; margin: 0 1em 1em 0;"}
-
-Hey there, I’m [Benjamin](/about). I build and scale tech organizations, and empower teams to deliver meaningful outcomes.
-
 I’ve built products loved by millions, developed and operated financial and identity solutions at scale, and led innovative teams to deliver new capabilities. I’m broadly interested in how we use technology to improve everyday lives; and care deeply about the intersection of privacy, security, and trust.
 
 <!-- indie auth https://indieweb.org/rel-me and https://indielogin.com/setup -->
