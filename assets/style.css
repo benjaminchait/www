@@ -93,11 +93,12 @@ ul.more-space, .posts {
 ul.more-space li, .posts li {
   margin: 0;
   padding: .5em 0;
-  border-top: 1px solid #eee;
+  border: 0 solid #eee;
+  border-top-width: 1px;
 }
 
 ul.more-space li:last-child, .posts li:last-child {
-  border-bottom: 1px solid #eee;
+  border-bottom-width: 1px;
 }
 
 .posts li {
