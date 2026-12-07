@@ -7,6 +7,37 @@ layout: default.njk
 <p class="muted small">{{ page.date | dateFormat }}</p>
 {{ content | safe }}
 
+{% if map and mapkitToken %}
+<div id="post-map" class="map-embed" role="region" aria-label="Map: {{ map.name }}"></div>
+<script type="module">
+  const mapKitReady = async () => {
+    if (!window.mapkit || window.mapkit.loadedLibraries.length === 0) {
+      await new Promise((resolve) => { window.initMapKit = resolve; });
+      delete window.initMapKit;
+    }
+  };
+
+  const main = async () => {
+    await mapKitReady();
+    const coordinate = new mapkit.Coordinate({{ map.lat }}, {{ map.lng }});
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const mapInstance = new mapkit.Map("post-map", {
+      colorScheme: dark ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light,
+    });
+    const marker = new mapkit.MarkerAnnotation(coordinate, { title: {{ map.name | dump | safe }} });
+    // showItems() fits the region to the marker, so set the zoom afterward,
+    // or it silently replaces the span chosen here.
+    mapInstance.showItems([marker]);
+    mapInstance.region = new mapkit.CoordinateRegion(
+      coordinate,
+      new mapkit.CoordinateSpan({{ map.latSpan | default(0.5) }}, {{ map.lngSpan | default(0.5) }})
+    );
+  };
+
+  main();
+</script>
+{% endif %}
+
 <p class="not-muted small">
   {% set allPosts = collections.posts %}
   {% set currentIndex = -1 %}

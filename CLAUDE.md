@@ -101,6 +101,14 @@ Newsletter assets (images, etc.) are stored in [benjaminchait/newsletter](https:
 - Use `/assets/newsletter/` paths in new post content (no existing posts reference `/assets/buttondown/`).
 - If the newsletter provider changes, update the `/newsletter` redirect in `_redirects`.
 
+## Maps on posts
+
+A post opts into an Apple MapKit JS map with a `map:` block in its front matter (`lat`, `lng`, `name`, optional `latSpan`/`lngSpan` in degrees, default `0.5`). `_includes/head.njk` loads Apple's script only on those posts, and `_includes/post.njk` renders the map after the content.
+
+- The token comes from `_data/mapkitToken.js`, which reads a build variable: `MAPKIT_TOKEN_PRODUCTION` on `main` builds, `MAPKIT_TOKEN_PREVIEW` everywhere else (branch previews, local dev). Workers Builds sets `WORKERS_CI_BRANCH`, which picks between them.
+- Both are domain-restricted tokens made in the Apple Developer portal (Maps → Tokens), with an expiry. No Apple private key goes in the build or the repo. Never commit a token.
+- With no token, or an expired one, posts build without a map. The build log warns when a token has less than 30 days left.
+
 ## Styling
 
 The site uses a single, minimal CSS file (`assets/style.css`), the "quiet modern" look:
@@ -168,7 +176,7 @@ Always use Pacific Time (`America/Los_Angeles`) for any dates or timestamps. Pos
 
 ## Things to Avoid
 
-- Do not add JavaScript beyond the existing Plausible analytics snippet
+- Do not add JavaScript beyond the existing Plausible analytics snippet and the opt-in MapKit JS map on posts (see "Maps on posts")
 - Do not introduce CSS frameworks or preprocessors; the site uses a single minimal CSS file
 - Do not change the permalink structure for existing posts (many redirects depend on `/archives/slug`)
 - Do not commit large unoptimized images; resize to 1280px width first
