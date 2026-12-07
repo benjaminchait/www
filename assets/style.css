@@ -73,6 +73,24 @@ hr {
   font-size: .8em;
 }
 
+.posts {
+  list-style: none;
+  padding: 0;
+}
+
+.posts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin: 0;
+  padding: .5em 0;
+}
+
+.posts .date {
+  white-space: nowrap;
+  font-size: .85em;
+}
+
 @media (prefers-color-scheme: dark) {
   body {
     color: #fafafa;
