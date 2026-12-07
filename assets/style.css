@@ -59,8 +59,8 @@ hr {
   border-top: 1px solid #eee;
 }
 
-.muted {
-  color: #aaa;
+.muted, .posts .date {
+  color: #666;
   text-decoration: none;
 }
 
@@ -111,6 +111,10 @@ hr {
 
   img {
     filter: brightness(.8) contrast(1.2);
+  }
+
+  .muted, .posts .date {
+    color: #aaa;
   }
 
   .not-muted {
