@@ -97,6 +97,10 @@ hr {
     background: #222;
   }
 
+  a {
+    color: #66b0ff;
+  }
+
   h1, h2, strong {
     color: #fafafa;
   }
