@@ -31,7 +31,7 @@ ogimage: /assets/img/about/IMG_2713.jpeg
 
 🧰 Some [product management](https://github.com/benjaminchait/at-work/blob/main/product-management-resources.md) resources.<br />
 
-👨‍💻 My [“now”](/about/now) page.<br />
+👨‍💻 My “[now](/about/now)” page.<br />
 
 🖋 A [colophon](/about/colophon) about this site.<br />
 
