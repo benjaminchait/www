@@ -78,17 +78,25 @@ hr {
   font-size: .8em;
 }
 
-.posts {
+ul.more-space, .posts {
   list-style: none;
   padding: 0;
+}
+
+ul.more-space li, .posts li {
+  margin: 0;
+  padding: .5em 0;
+  border-top: 1px solid #eee;
+}
+
+ul.more-space li:last-child, .posts li:last-child {
+  border-bottom: 1px solid #eee;
 }
 
 .posts li {
   display: flex;
   justify-content: space-between;
   gap: 1em;
-  margin: 0;
-  padding: .5em 0;
 }
 
 .posts .date {
@@ -112,6 +120,10 @@ hr {
 
   hr {
     border-top: 1px solid #383838;
+  }
+
+  ul.more-space li, .posts li {
+    border-color: #383838;
   }
 
   img {
