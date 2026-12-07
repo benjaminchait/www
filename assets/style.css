@@ -17,6 +17,8 @@ img {
   display: block;
   max-width: 100%;
   margin-bottom: 1em;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #eee;
 }
 
 img[style*="width"] {
@@ -133,6 +135,7 @@ ul.more-space li:last-child, .posts li:last-child {
 
   img {
     filter: brightness(.8) contrast(1.2);
+    box-shadow: 0 0 0 1px #383838;
   }
 
   .muted, .posts .date {
