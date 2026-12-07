@@ -23,6 +23,11 @@ a {
   color: #0074D9;
 }
 
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 h1, h2, strong {
   color: #111;
 }
