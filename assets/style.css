@@ -90,14 +90,14 @@ ul.more-space, .posts {
   padding: 0;
 }
 
-ul.more-space li, .posts li {
+.posts li {
   margin: 0;
   padding: .5em 0;
   border: 0 solid #eee;
   border-top-width: 1px;
 }
 
-ul.more-space li:last-child, .posts li:last-child {
+.posts li:last-child {
   border-bottom-width: 1px;
 }
 
@@ -130,7 +130,7 @@ ul.more-space li:last-child, .posts li:last-child {
     border-top: 1px solid #383838;
   }
 
-  ul.more-space li, .posts li {
+  .posts li {
     border-color: #383838;
   }
 
