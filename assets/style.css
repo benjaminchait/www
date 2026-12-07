@@ -71,6 +71,13 @@ hr {
   border-top: 1px solid #eee;
 }
 
+/* Home only: a short rule above "Recent posts" instead of a full-width one */
+header + main hr {
+  width: 3rem;
+  margin-left: 0;
+  border-top-color: #bbb;
+}
+
 .muted, .posts .date {
   color: #666;
   text-decoration: none;
@@ -128,6 +135,10 @@ ul.more-space, .posts {
 
   hr {
     border-top: 1px solid #383838;
+  }
+
+  header + main hr {
+    border-top-color: #555;
   }
 
   .posts li {
