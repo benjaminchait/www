@@ -42,7 +42,7 @@ _posts/_posts.json   # Directory data file (default layout + tags for posts)
 _redirects           # Redirect rules (honored by ASSETS binding; simple 301/302 only)
 about/               # About section pages and favorites/
 assets/
-  style.css          # Main stylesheet (single file, ~90 lines)
+  style.css          # Main stylesheet (single file, ~150 lines)
   img/               # All images (organized by section)
     posts/           # Blog post images (matched by date)
     about/           # About section images
@@ -104,11 +104,14 @@ Newsletter assets (images, etc.) are stored in [benjaminchait/newsletter](https:
 ## Styling
 
 The site uses a single, minimal CSS file (`assets/style.css`):
-- System font stack (`-apple-system, BlinkMacSystemFont, ...`)
-- Max width: `40rem` with `2rem` padding
-- Dark mode support via `@media (prefers-color-scheme: dark)`
-- Link color: `#0074D9`
-- Minimal class system: `.muted`, `.small`, `.not-muted`
+- System font stack (`-apple-system, BlinkMacSystemFont, ...`); no web fonts
+- Max width: `42rem` with `2rem` padding, line height `1.6`
+- Dark mode support via `@media (prefers-color-scheme: dark)`, with `color-scheme: light dark`
+- Link color: `#0068c4` in light mode, `#66b0ff` in dark mode. Text and link colors meet 4.5:1 contrast in both modes; keep that when changing colors.
+- Photos have 6px rounded corners and a hairline outline; the memoji (inline `border-radius`) is not dimmed in dark mode
+- Dividers (`<hr>`) are a short 3rem rule, not a full-width line
+- Classes: `.muted`, `.small`, `.not-muted`, plus `.posts` (archives: title left, date right, hairline rows) and `ul.more-space` (home recent posts, a plain list)
+- Photo rows (three images in a paragraph) use `width: calc(33.333% - .4em)` inline so they fill the column
 
 ## Deployment
 
