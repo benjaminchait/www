@@ -1,2 +1,11 @@
+# Working files: never build these into pages.
+# (node_modules/ and anything in .gitignore are already ignored by Eleventy.)
 README.md
 CLAUDE.md
+AGENTS.md
+TODO.md
+**/README.md
+**/CLAUDE.md
+**/AGENTS.md
+.github/
+.claude/

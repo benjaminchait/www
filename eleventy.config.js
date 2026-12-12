@@ -80,6 +80,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("keybase.txt");
   eleventyConfig.addPassthroughCopy("waybackverify.txt");
   eleventyConfig.addPassthroughCopy("about/imessage-contact-key-verification.txt");
+  // Tells Wrangler which files in _site never to upload (working notes, OS files)
+  eleventyConfig.addPassthroughCopy(".assetsignore");
 
   // --- Handle published: false ---
   // Prevent unpublished content from being written
