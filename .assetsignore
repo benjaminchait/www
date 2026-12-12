@@ -1,0 +1,6 @@
+# Copied into _site by eleventy.config.js. Wrangler reads it from the root of
+# the assets directory and leaves matching files out of the upload, so working
+# files that slip into a passthrough folder (such as assets/) are never served.
+*.md
+.DS_Store
+Thumbs.db
