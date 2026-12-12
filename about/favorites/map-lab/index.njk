@@ -1,0 +1,21 @@
+---
+layout: page.njk
+title: SF favorites, map lab
+permalink: /about/favorites/san-francisco/map-lab
+noindex: true
+eleventyExcludeFromCollections: true
+---
+{% from "map-lab-snap.njk" import snap %}
+<link rel="stylesheet" href="/assets/map-lab.css">
+
+<p class="lab-note small">A branch-only experiment: three ways to put Apple Maps on the <a href="/about/favorites/san-francisco">San Francisco favorites</a> page. Every place comes from the page's own Apple Maps links ({{ sfMapLab.places.length }} of them), so nothing is entered twice.</p>
+
+<a class="snap" href="/about/favorites/san-francisco/map-lab/full-map">{{ snap(sfMapLab.overview, "Map of every favorite place, from the Marin coast to Mount Diablo") }}</a>
+
+<ol>
+  <li><a href="/about/favorites/san-francisco/map-lab/full-map">The map itself</a>: one interactive map with every place, grouped by area. Uses MapKit JS in the browser.</li>
+  <li><a href="/about/favorites/san-francisco/map-lab/mini-maps">Mini-maps</a>: the page as it is, with a small map tile beside each line and one per area. Plain images, no scripts.</li>
+  <li><a href="/about/favorites/san-francisco/map-lab/walks">Short walks</a>: the page's own pairings (Tartine then Dolores Park, and so on) as numbered routes. Plain images, no scripts.</li>
+</ol>
+
+<p class="muted small">Colors: <span style="color:#{{ sfMapLab.colors.SF }}">●</span> SF, <span style="color:#{{ sfMapLab.colors.North }}">●</span> North, <span style="color:#{{ sfMapLab.colors.East }}">●</span> East.</p>

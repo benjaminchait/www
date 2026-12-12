@@ -1,0 +1,5 @@
+{#- Map lab: a static Apple Maps snapshot, light and dark, served through the Worker. -#}
+{% macro snap(tile, alt, cls="") -%}
+{%- set wh = tile.params.size.split("x") -%}
+<picture class="{{ cls }}"><source media="(prefers-color-scheme: dark)" srcset="/maps/snap/{{ tile.id }}-dark.png"><img src="/maps/snap/{{ tile.id }}-light.png" alt="{{ alt }}" width="{{ wh[0] }}" height="{{ wh[1] }}" loading="lazy" decoding="async"></picture>
+{%- endmacro %}

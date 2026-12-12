@@ -5,6 +5,13 @@
   <title>{% if title %}{{ title }} - {% endif %}Benjamin Chait</title>
 
   <link rel="stylesheet" href="/assets/style.css">
+{% if noindex %}
+  <meta name="robots" content="noindex">
+{% endif %}
+{% if mapkit %}
+  {#- Map lab, concept 1 only: MapKit JS from Apple, so this page breaks the no-script rule on purpose. -#}
+  <script src="https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js" crossorigin async data-callback="initMapKit" data-libraries="map,annotations"></script>
+{% endif %}
 
   <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
 

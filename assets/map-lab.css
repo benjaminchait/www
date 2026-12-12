@@ -1,0 +1,56 @@
+/* Map lab (branch-only proof of concept): styles for the three concept pages. */
+
+.lab-note {
+  border-left: 3px solid #d9480f;
+  padding: .25em 0 .25em 1em;
+}
+
+/* Static snapshots */
+.snap img { width: 100%; height: auto; }
+
+/* Concept 1: interactive map */
+.lab-map {
+  width: 100%;
+  height: 65vh;
+  min-height: 320px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #eee;
+  margin-bottom: 1em;
+}
+.lab-filters button {
+  font: inherit;
+  font-size: .9em;
+  padding: .2em .8em;
+  margin: 0 .3em .5em 0;
+  border-radius: 1em;
+  border: 1px solid currentColor;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.lab-filters button[aria-pressed="true"] { background: #0068c4; border-color: #0068c4; color: #fff; }
+.lab-places button {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0068c4;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Concept 2: a tile beside each line */
+.lab-list { list-style: none; padding: 0; }
+.lab-list li { overflow: hidden; margin-bottom: 1em; }
+.lab-list .tile { float: right; width: 80px; margin: .2em 0 .3em 1em; }
+.lab-list .tile img { width: 80px; height: 80px; margin: 0; }
+
+/* Concept 3: walks */
+.lab-walk { margin-bottom: 2.5em; }
+.lab-walk ol { padding-left: 1.4em; }
+
+@media (prefers-color-scheme: dark) {
+  .lab-map { box-shadow: 0 0 0 1px #333; }
+  .lab-filters button[aria-pressed="true"] { background: #66b0ff; border-color: #66b0ff; color: #111; }
+  .lab-places button { color: #66b0ff; }
+}

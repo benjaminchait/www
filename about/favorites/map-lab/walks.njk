@@ -1,0 +1,25 @@
+---
+layout: page.njk
+title: SF favorites, short walks
+permalink: /about/favorites/san-francisco/map-lab/walks
+noindex: true
+eleventyExcludeFromCollections: true
+---
+{% from "map-lab-snap.njk" import snap %}
+<link rel="stylesheet" href="/assets/map-lab.css">
+
+<p class="lab-note small">Concept 3 of 3 (<a href="/about/favorites/san-francisco/map-lab">map lab</a>). The page already pairs places ("grab pastries, then bring them to Dolores Park"). Here each pairing becomes a short walk with numbered stops. Plain images, no scripts. The dashed line joins the stops in order; it isn't a street route yet.</p>
+
+{%- for walk in sfMapLab.walks %}
+<section class="lab-walk" id="{{ walk.slug }}">
+<h3>{{ walk.title }}</h3>
+<p>{{ walk.blurb }}</p>
+<a class="snap" href="{{ walk.directions }}">{{ snap(walk.tile, "Map of the " + walk.title + " walk with numbered stops") }}</a>
+<ol>
+  {%- for stop in walk.stops %}
+  <li>{{ stop.emoji }} <a href="{{ stop.url }}">{{ stop.name }}</a></li>
+  {%- endfor %}
+</ol>
+<p class="small"><a href="{{ walk.directions }}">Walking directions in Apple Maps</a> (first stop to last)</p>
+</section>
+{%- endfor %}

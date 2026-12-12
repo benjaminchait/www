@@ -1,0 +1,21 @@
+---
+layout: page.njk
+title: SF favorites, mini-maps
+permalink: /about/favorites/san-francisco/map-lab/mini-maps
+noindex: true
+eleventyExcludeFromCollections: true
+---
+{% from "map-lab-snap.njk" import snap %}
+<link rel="stylesheet" href="/assets/map-lab.css">
+
+<p class="lab-note small">Concept 2 of 3 (<a href="/about/favorites/san-francisco/map-lab">map lab</a>). The page as it is today, with a map of each area and a small tile beside each line. Every tile opens the place in Apple Maps. These are plain images drawn by the site, so the page runs no scripts and your browser never talks to Apple.</p>
+
+{%- for section in sfMapLab.sections %}
+<h3>{{ section.name }}</h3>
+{{ snap(section.tile, "Map of the " + section.name + " favorites", "snap") }}
+<ul class="lab-list">
+  {%- for item in section.items %}
+  <li>{% if item.tile %}<a class="tile" href="{{ item.href }}" aria-label="Open in Apple Maps">{{ snap(item.tile, "") }}</a>{% endif %}{{ item.html | safe }}</li>
+  {%- endfor %}
+</ul>
+{%- endfor %}

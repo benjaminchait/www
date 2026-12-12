@@ -1,0 +1,126 @@
+---
+layout: page.njk
+title: SF favorites, the map itself
+permalink: /about/favorites/san-francisco/map-lab/full-map
+noindex: true
+mapkit: true
+eleventyExcludeFromCollections: true
+---
+<link rel="stylesheet" href="/assets/map-lab.css">
+
+<p class="lab-note small">Concept 1 of 3 (<a href="/about/favorites/san-francisco/map-lab">map lab</a>). An interactive Apple Map of every place on the page. Pins close together merge until you zoom in. Tap a pin for its name, and Open for Apple Maps.</p>
+
+<div class="lab-filters" role="group" aria-label="Show an area">
+  <button type="button" data-area="all" aria-pressed="false">Everything</button>
+  {%- for section in sfMapLab.sections %}
+  <button type="button" data-area="{{ section.name }}" aria-pressed="{{ 'true' if section.name == 'SF' else 'false' }}">{{ section.name }}</button>
+  {%- endfor %}
+</div>
+
+<div id="lab-map" class="lab-map" role="region" aria-label="Map of San Francisco favorites"></div>
+<p id="lab-map-failed" class="muted small" hidden>The map didn't load here. The <a href="/about/favorites/san-francisco/map-lab/mini-maps">mini-maps</a> need no script.</p>
+
+<div class="lab-places">
+{%- for section in sfMapLab.sections %}
+<h3><span style="color:#{{ section.color }}">●</span> {{ section.name }}</h3>
+<p>
+  {%- for place in section.places %}
+  {{ place.emoji }} <button type="button" data-n="{{ place.n }}">{{ place.name }}</button>{% if not loop.last %} · {% endif %}
+  {%- endfor %}
+</p>
+{%- endfor %}
+</div>
+
+<script type="application/json" id="lab-places">{{ sfMapLab.places | dump | safe }}</script>
+<script type="module">
+  const el = document.getElementById("lab-map");
+  const places = JSON.parse(document.getElementById("lab-places").textContent);
+  const failed = () => {
+    el.hidden = true;
+    document.getElementById("lab-map-failed").hidden = false;
+  };
+
+  const mapKitReady = async () => {
+    if (!window.mapkit || window.mapkit.loadedLibraries.length === 0) {
+      await new Promise((resolve) => { window.initMapKit = resolve; });
+      delete window.initMapKit;
+    }
+  };
+
+  const main = async () => {
+    await mapKitReady();
+    // A 30-minute token from this site's Worker; MapKit asks again when it runs out.
+    mapkit.init({
+      authorizationCallback: (done) => {
+        fetch("/mapkit/token", { cache: "no-store" })
+          .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+          .then(done)
+          .catch(failed);
+      },
+    });
+    mapkit.addEventListener("error", failed);
+
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const map = new mapkit.Map(el, {
+      colorScheme: dark ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light,
+      pointOfInterestFilter: mapkit.PointOfInterestFilter.excludingAllCategories,
+      showsUserLocation: false,
+    });
+
+    // Open in Apple Maps, from the callout.
+    const callout = {
+      calloutRightAccessoryForAnnotation: (annotation) => {
+        const link = document.createElement("a");
+        link.href = annotation.data.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "Open";
+        link.style.marginLeft = "0.5em";
+        return link;
+      },
+    };
+
+    const byNumber = new Map();
+    const annotations = places.map((p) => {
+      const a = new mapkit.MarkerAnnotation(new mapkit.Coordinate(p.lat, p.lng), {
+        title: p.name,
+        subtitle: p.section,
+        color: `#${p.color}`,
+        glyphText: p.emoji,
+        clusteringIdentifier: p.section,
+        callout,
+        data: p,
+      });
+      byNumber.set(String(p.n), a);
+      return a;
+    });
+    map.addAnnotations(annotations);
+
+    const padding = new mapkit.Padding(40, 40, 40, 40);
+    const show = (area) => {
+      const items = area === "all" ? annotations : annotations.filter((a) => a.data.section === area);
+      map.showItems(items, { animate: true, padding });
+      for (const b of document.querySelectorAll(".lab-filters button")) {
+        b.setAttribute("aria-pressed", String(b.dataset.area === area));
+      }
+    };
+    show("SF");
+
+    document.querySelector(".lab-filters").addEventListener("click", (e) => {
+      const button = e.target.closest("button[data-area]");
+      if (button) show(button.dataset.area);
+    });
+
+    // A name in the list zooms in on its pin and opens it.
+    document.querySelector(".lab-places").addEventListener("click", (e) => {
+      const button = e.target.closest("button[data-n]");
+      const a = button && byNumber.get(button.dataset.n);
+      if (!a) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      map.setRegionAnimated(new mapkit.CoordinateRegion(a.coordinate, new mapkit.CoordinateSpan(0.006, 0.006)));
+      setTimeout(() => { map.selectedAnnotation = a; }, 600);
+    });
+  };
+
+  main().catch(failed);
+</script>
