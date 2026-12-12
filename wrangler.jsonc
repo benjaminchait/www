@@ -16,5 +16,16 @@
       "binding": "VIDEO",
       "bucket_name": "www-video"
     }
-  ]
+  ],
+  // Branch builds run `wrangler preview`, and Previews don't inherit
+  // production bindings. They read videos from the same bucket as the live
+  // site (the Worker only ever reads from it).
+  "previews": {
+    "r2_buckets": [
+      {
+        "binding": "VIDEO",
+        "bucket_name": "www-video"
+      }
+    ]
+  }
 }
