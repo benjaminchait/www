@@ -34,7 +34,8 @@ eleventy.config.js   # Eleventy configuration (filters, collections, passthrough
 wrangler.jsonc       # Cloudflare Workers configuration (ASSETS + R2 VIDEO bindings)
 .github/             # dependabot.yml + workflows/ (GitHub-only; Cloudflare ignores these)
 lychee.toml          # Link checker config (used by .github/workflows/links.yml)
-src/worker.js        # Cloudflare Worker: R2 video, proxy rules, then static assets
+src/worker.js        # Cloudflare Worker: mini-maps, R2 video, proxy rules, then static assets
+lib/minimaps.js      # Mini-maps on the favorites pages (markdown-it plugin)
 _data/site.json      # Site-level variables (title, URL, description)
 _includes/           # Nunjucks templates and partials
 _posts/              # Blog posts (YYYY-MM-DD-slug.md format)
@@ -122,6 +123,7 @@ The site uses a single, minimal CSS file (`assets/style.css`):
 - **Build:** `npm ci && npx @11ty/eleventy` (output dir `_site`)
 - **Hosting:** Cloudflare Workers (static assets via ASSETS binding; worker entry: `src/worker.js`)
 - **Analytics:** Plausible Analytics (privacy-focused), proxied through `src/worker.js`. The proxy only forwards for `benjaminchait.net`; branch and commit previews, the plain `workers.dev` URL and local dev get an inert response, so they don't count as traffic.
+- **Mini-maps:** the favorites pages (`about/favorites/favorites.json` sets `minimaps: true`) get a small Apple Maps image beside each list line that links a place, and one per area (each `###` heading, plus the list before the first). `lib/minimaps.js` reads the coordinates from each Apple Maps link's `ll=` or `coordinate=` value, so a new place needs only its usual link; a link without coordinates (such as a `maps.apple` short link) gets no map. It writes `/maps/snapshots.json`, and `src/worker.js` serves `/maps/snap/<id>-<light|dark>.png` by signing only those listed requests to Apple Maps Web Snapshots with the Worker secrets `APPLE_MAPS_TEAM_ID`, `APPLE_MAPS_KEY_ID` and `APPLE_MAPS_PRIVATE_KEY`, then caching the image at the edge. Pages run no script and visitors never contact Apple. Apple refuses long requests (414), so the build fails if a map's settings pass 1,700 characters; busy area maps merge nearby dots to fit. Without the secrets, maps show as gray tiles (with the reason on previews).
 - **Video:** `/assets/video/*` is served by `src/worker.js` from the R2 bucket `www-video` (binding `VIDEO`), with Range support. Keys under `originals/` are never served. Responses are cached as immutable, so upload changed files under a new key. Videos are not committed to this repo.
 - **Redirects:** Simple redirects in `_redirects` (honored by ASSETS binding, 301/302 only; lines without a code return 302); proxy/rewrite rules in `src/worker.js`
 - **DNS:** Cloudflare (custom domain routed to the Worker)
@@ -156,7 +158,8 @@ From the project README:
 - `.github/workflows/links.yml` - Internal link check on PRs; weekly external link report
 - `lychee.toml` - Link checker settings and exclusions
 - `.github/workflows/dependabot-auto-merge.yml` - Enables auto-merge on Dependabot npm patch/minor PRs (needs repo auto-merge on and `build` as a required check on `main`)
-- `src/worker.js` - Cloudflare Worker: R2 video, proxy rules (Plausible, newsletter), then falls through to ASSETS
+- `src/worker.js` - Cloudflare Worker: mini-map images, R2 video, proxy rules (Plausible, newsletter), then falls through to ASSETS
+- `lib/minimaps.js` - Markdown plugin that adds the favorites pages' mini-maps and writes `/maps/snapshots.json`
 - `_data/site.json` - Site title, URL, description, social usernames
 - `_posts/_posts.json` - Default layout and tags for all blog posts
 - `_redirects` - 70+ redirect rules (legacy URLs, simple 301/302 redirects; honored by ASSETS binding)

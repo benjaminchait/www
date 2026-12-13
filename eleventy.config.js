@@ -12,6 +12,10 @@ module.exports = function (eleventyConfig) {
   });
   eleventyConfig.setLibrary("md", md);
 
+  // Mini-maps on pages with `minimaps: true` (the favorites pages): small Apple
+  // Maps images drawn from each page's own Apple Maps links. See lib/minimaps.js.
+  require("./lib/minimaps.js")(eleventyConfig, md);
+
   // --- Filters ---
 
   // Date formatting: "1 January 2024"

@@ -1,4 +1,4 @@
-// Cloudflare Worker: proxy/rewrite rules + static asset serving
+// Cloudflare Worker: mini-maps, R2 video, proxy/rewrite rules + static asset serving
 //
 // Handles proxy routes before falling through to static assets.
 // Static assets (in _site/) are served via the ASSETS binding,
@@ -40,6 +40,106 @@ function analyticsOff(request) {
   return new Response("/* analytics off on this host */", {
     headers: { "Content-Type": "application/javascript", "Cache-Control": "no-store" },
   });
+}
+
+// Mini-maps for the favorites pages (lib/minimaps.js). Pages point at
+// /maps/snap/<id>-<light|dark>.png. The Worker looks the id up in
+// /maps/snapshots.json (written by the build), signs that exact Apple Maps Web
+// Snapshots request with the key in Worker secrets (APPLE_MAPS_TEAM_ID,
+// APPLE_MAPS_KEY_ID, APPLE_MAPS_PRIVATE_KEY), fetches it once and keeps it in the
+// edge cache. Visitors never contact Apple, and only listed maps can be drawn.
+const SNAPSHOT_PREFIX = "/maps/snap/";
+const SNAPSHOT_MANIFEST = "/maps/snapshots.json";
+
+let snapshotKey; // { pem, key }: the imported signing key, reused within an isolate
+
+async function snapshotSigningKey(pem) {
+  if (snapshotKey && snapshotKey.pem === pem) return snapshotKey.key;
+  const body = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey(
+    "pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]
+  );
+  snapshotKey = { pem, key };
+  return key;
+}
+
+// ES256 over the text, base64url. WebCrypto's ECDSA output is already raw r||s.
+async function signSnapshotPath(env, text) {
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    await snapshotSigningKey(env.APPLE_MAPS_PRIVATE_KEY),
+    new TextEncoder().encode(text)
+  );
+  let binary = "";
+  for (const b of new Uint8Array(signature)) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+// When a map can't be drawn: a plain gray tile on the live site, and the reason
+// on previews, so a problem shows where it can be fixed.
+function snapshotUnavailable(url, reason) {
+  const text = url.hostname === ANALYTICS_HOST ? "" : `Map unavailable: ${String(reason).replace(/[<&>]/g, "")}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300">` +
+    `<rect width="600" height="300" fill="#dee2e6"/>` +
+    `<text x="300" y="158" font-family="system-ui, sans-serif" font-size="22" fill="#495057" text-anchor="middle">${text}</text></svg>`;
+  return new Response(svg, { status: 503, headers: { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" } });
+}
+
+let snapshotList; // Map of id to params, from /maps/snapshots.json, per isolate
+
+async function snapshotParams(request, env, id) {
+  if (!snapshotList) {
+    const res = await env.ASSETS.fetch(new URL(SNAPSHOT_MANIFEST, request.url));
+    if (!res.ok) return null;
+    snapshotList = new Map((await res.json()).map((s) => [s.id, s.params]));
+  }
+  return snapshotList.get(id) || null;
+}
+
+async function serveSnapshot(request, env, ctx, url, name) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const match = name.match(/^([a-z0-9-]+)-(light|dark)\.png$/);
+  if (!match) return new Response("Not found", { status: 404 });
+  const [, id, colorScheme] = match;
+
+  const params = await snapshotParams(request, env, id);
+  if (!params) return new Response("Not found", { status: 404 });
+  const { APPLE_MAPS_TEAM_ID, APPLE_MAPS_KEY_ID, APPLE_MAPS_PRIVATE_KEY } = env;
+  if (!APPLE_MAPS_TEAM_ID || !APPLE_MAPS_KEY_ID || !APPLE_MAPS_PRIVATE_KEY) {
+    return snapshotUnavailable(url, "no Apple Maps key on this Worker");
+  }
+
+  // Cached by path alone; the id changes whenever the map does.
+  const cacheKey = new Request(new URL(`${SNAPSHOT_PREFIX}${name}`, url).toString());
+  const cached = await caches.default.match(cacheKey);
+  if (cached) return cached;
+
+  // Apple needs every value URL-encoded and the signature last.
+  const query = Object.entries({ ...params, colorScheme })
+    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
+    .join("&");
+  const path = `/api/v1/snapshot?${query}&teamId=${encodeURIComponent(APPLE_MAPS_TEAM_ID)}&keyId=${encodeURIComponent(APPLE_MAPS_KEY_ID)}`;
+
+  let upstream;
+  try {
+    // A server-side request: nothing about the visitor goes to Apple.
+    upstream = await fetch(`https://snapshot.apple-mapkit.com${path}&signature=${await signSnapshotPath(env, path)}`);
+  } catch {
+    return snapshotUnavailable(url, "request to Apple failed");
+  }
+  if (!upstream.ok) return snapshotUnavailable(url, `Apple answered ${upstream.status}`);
+
+  const response = new Response(upstream.body, {
+    headers: {
+      "Content-Type": upstream.headers.get("Content-Type") || "image/png",
+      "Cache-Control": "public, max-age=604800",
+    },
+  });
+  ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+  return response;
 }
 
 const VIDEO_PREFIX = "/assets/video/";
@@ -85,9 +185,13 @@ async function serveVideo(request, env, key) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if (path.startsWith(SNAPSHOT_PREFIX)) {
+      return serveSnapshot(request, env, ctx, url, path.slice(SNAPSHOT_PREFIX.length));
+    }
 
     if (path.startsWith(VIDEO_PREFIX)) {
       let key;

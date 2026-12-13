@@ -153,3 +153,26 @@ ul.more-space, .posts {
     color: #fafafa;
   }
 }
+
+/* Mini-maps on the favorites pages (lib/minimaps.js): a map per area, and a
+   small tile beside each line that links a place. */
+.map-area img {
+  width: 100%;
+  height: auto;
+}
+
+li.has-map {
+  overflow: hidden;
+  margin-bottom: .6em;
+}
+
+.map-tile {
+  float: right;
+  margin: .2em 0 .2em .8em;
+}
+
+.map-tile img {
+  width: 64px;
+  height: 64px;
+  margin: 0;
+}
