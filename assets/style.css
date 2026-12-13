@@ -153,3 +153,31 @@ ul.more-space, .posts {
     color: #fafafa;
   }
 }
+
+/* Mini-maps on the favorites pages (lib/minimaps.js): a small map at the right
+   edge of each line that links a place. The top-level list keeps a column on
+   its right, and every tile sits in it whatever the nesting. */
+ul.has-maps {
+  padding-right: 3.6em;
+}
+
+ul.has-maps li {
+  position: relative;
+}
+
+li.has-map {
+  min-height: 3.1em;
+}
+
+.map-tile {
+  position: absolute;
+  right: -3.6em;
+  top: .1em;
+  line-height: 0;
+}
+
+.map-tile img {
+  width: 3em;
+  height: 3em;
+  margin: 0;
+}
