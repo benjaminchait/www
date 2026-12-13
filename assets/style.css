@@ -154,24 +154,30 @@ ul.more-space, .posts {
   }
 }
 
-/* Mini-maps on the favorites pages (lib/minimaps.js): a small map stands in
-   for the bullet of each line that links a place, as tall as the line, so
-   rows keep the list's usual spacing whatever the nesting. */
-li.has-map {
+/* Mini-maps on the favorites pages (lib/minimaps.js): a small map at the right
+   edge of each line that links a place. The top-level list keeps a column on
+   its right, and every tile sits in it whatever the nesting. */
+ul.has-maps {
+  padding-right: 3.6em;
+}
+
+ul.has-maps li {
   position: relative;
-  list-style: none;
+}
+
+li.has-map {
+  min-height: 3.1em;
 }
 
 .map-tile {
   position: absolute;
-  left: -1.9em;
+  right: -3.6em;
   top: .1em;
   line-height: 0;
 }
 
 .map-tile img {
-  width: 1.4em;
-  height: 1.4em;
+  width: 3em;
+  height: 3em;
   margin: 0;
-  border-radius: 4px;
 }
