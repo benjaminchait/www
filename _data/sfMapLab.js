@@ -73,15 +73,20 @@ function parseAppleMapsLink(text, href) {
   return { name, linkText: text, url: href, lat, lng, placeId: url.searchParams.get("place-id") || null };
 }
 
-// Center and span that fit the points, with some room around them.
-function fit(points, minSpan = 0.006) {
+// Center and whole-number zoom that fit the points in a map of the given size.
+// (Apple answered 400 to spn= on the preview; center and z= work.)
+function fit(points, size = "600x360") {
+  const [w, h] = size.split("x").map(Number);
+  const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
   const lats = points.map((p) => p.lat);
   const lngs = points.map((p) => p.lng);
   const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
-  const r = (n) => Number(n.toFixed(6));
+  const zx = Math.log2((w * 360) / (Math.max(maxLng - minLng, 1e-6) * 1.4 * 256));
+  const zy = Math.log2((h * 2 * Math.PI) / (Math.max(mercY(maxLat) - mercY(minLat), 1e-6) * 1.4 * 256));
+  const lat = (Math.atan(Math.sinh((mercY(minLat) + mercY(maxLat)) / 2)) * 180) / Math.PI;
   return {
-    center: `${r((minLat + maxLat) / 2)},${r((minLng + maxLng) / 2)}`,
-    spn: `${r(Math.max((maxLat - minLat) * 1.35, minSpan))},${r(Math.max((maxLng - minLng) * 1.35, minSpan))}`,
+    center: `${lat.toFixed(5)},${((minLng + maxLng) / 2).toFixed(5)}`,
+    z: Math.max(2, Math.min(16, Math.floor(Math.min(zx, zy)))),
   };
 }
 
@@ -91,7 +96,7 @@ const point = (p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
 // map failed on the preview (2026-12-12, about 6,100 characters). Apple doesn't
 // publish the limit, so every map stays under a cautious 1,900 characters of
 // settings, which leaves room for the key ids and the signature under 2,048.
-const MAX_QUERY = 1900;
+const MAX_QUERY = 1700;
 
 function queryLength(params) {
   return Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&").length;
@@ -166,7 +171,7 @@ module.exports = function () {
 
   // Overview of every place; dots that would overlap at this scale merge.
   const overview = snapshot("overview", dots(places, {
-    ...fit(places), size: "600x400", scale: 2, t: "mutedStandard", poi: 0, lang: "en-US",
+    ...fit(places, "600x400"), size: "600x400", scale: 2, t: "mutedStandard", poi: 0, lang: "en-US",
   }));
   snapshots.push(overview);
 
@@ -181,7 +186,7 @@ module.exports = function () {
       if (!item.places.length) return;
       const area = item.places.length === 1
         ? { center: point(item.places[0]), z: 15 }
-        : fit(item.places, 0.01);
+        : fit(item.places, "160x160");
       item.tile = snapshot(`item-${section.slug}-${i + 1}`, {
         ...area, size: "160x160", scale: 2, poi: 1, lang: "en-US",
         annotations: JSON.stringify(item.places.map((p) => ({ point: point(p), color: section.color, markerStyle: "dot" }))),
@@ -200,7 +205,7 @@ module.exports = function () {
     const first = stops[0];
     const last = stops[stops.length - 1];
     const tile = snapshot(`walk-${walk.slug}`, {
-      ...fit(stops, 0.004), size: "600x360", scale: 2, t: "mutedStandard", poi: 1, lang: "en-US",
+      ...fit(stops), size: "600x360", scale: 2, t: "mutedStandard", poi: 1, lang: "en-US",
       annotations: JSON.stringify(stops.map((p, i) => ({ point: point(p), color: SECTION_COLORS.SF, glyphText: String(i + 1), markerStyle: "balloon" }))),
       // Straight dashed lines between stops, in order (not a street route).
       overlays: JSON.stringify([{ points: stops.map(point), strokeColor: SECTION_COLORS.SF, lineWidth: 3, lineDash: [6, 6] }]),
