@@ -172,6 +172,12 @@ main.favorites li::before {
   position: absolute;
 }
 
+/* About page: its list keeps the gap the old one-paragraph-per-line
+   layout had (paragraphs end in a 1em margin, list items in .66em). */
+main.about li {
+  margin-bottom: 1em;
+}
+
 /* Mini-maps on the favorites pages (lib/minimaps.js): a small map at the right
    edge of each line that links a place. The top-level list keeps a column on
    its right, and every tile sits in it whatever the nesting. */

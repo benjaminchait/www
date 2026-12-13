@@ -3,7 +3,7 @@ layout: page.njk
 title: About
 permalink: /about
 ogimage: /assets/img/about/IMG_2713.jpeg
-mainClass: favorites
+mainClass: favorites about
 ---
 ![Benjamin and Lyra, photo 1 of 3](/assets/img/about/IMG_2713.jpeg){:style="width: calc(33.333% - .4em);"}
 ![Benjamin and Lyra, photo 2 of 3](/assets/img/about/IMG_2715.jpeg){:style="width: calc(33.333% - .4em);"}
