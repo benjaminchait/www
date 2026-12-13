@@ -3,6 +3,9 @@
   "name": "www",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  // Set explicitly so a deploy does exactly what this file says.
+  "workers_dev": true,
+  "preview_urls": true,
   "observability": {
     "enabled": true
   },
