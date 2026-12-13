@@ -78,11 +78,16 @@ async function signSnapshotPath(env, text) {
 
 // When a map can't be drawn: a plain gray tile on the live site, and the reason
 // on previews, so a problem shows where it can be fixed.
-function snapshotUnavailable(url, reason) {
-  const text = url.hostname === ANALYTICS_HOST ? "" : `Map unavailable: ${String(reason).replace(/[<&>]/g, "")}`;
+function snapshotUnavailable(url, reason, detail = "") {
+  const clean = (s) => String(s).replace(/[<&>]/g, "").slice(0, 70);
+  const live = url.hostname === ANALYTICS_HOST;
+  const text = live ? "" : `Map unavailable: ${clean(reason)}`;
+  // Apple's own error message, in smaller type, so the next failure says why.
+  const more = live || !detail ? "" :
+    `<text x="300" y="192" font-family="system-ui, sans-serif" font-size="14" fill="#495057" text-anchor="middle">${clean(detail)}</text>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300">` +
     `<rect width="600" height="300" fill="#dee2e6"/>` +
-    `<text x="300" y="158" font-family="system-ui, sans-serif" font-size="22" fill="#495057" text-anchor="middle">${text}</text></svg>`;
+    `<text x="300" y="158" font-family="system-ui, sans-serif" font-size="22" fill="#495057" text-anchor="middle">${text}</text>${more}</svg>`;
   return new Response(svg, { status: 503, headers: { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" } });
 }
 
@@ -130,7 +135,16 @@ async function serveSnapshot(request, env, ctx, url, name) {
   } catch {
     return snapshotUnavailable(url, "request to Apple failed");
   }
-  if (!upstream.ok) return snapshotUnavailable(url, `Apple answered ${upstream.status}`);
+  if (!upstream.ok) {
+    const body = await upstream.text().catch(() => "");
+    let detail = body;
+    try {
+      const parsed = JSON.parse(body);
+      detail = [parsed.error?.message, ...(parsed.error?.details || [])].filter(Boolean).join(": ") || body;
+    } catch {}
+    console.error(`snapshot ${match[1]}: Apple answered ${upstream.status}: ${body.slice(0, 500)}`);
+    return snapshotUnavailable(url, `Apple answered ${upstream.status}`, detail);
+  }
 
   const response = new Response(upstream.body, {
     headers: {

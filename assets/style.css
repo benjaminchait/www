@@ -162,8 +162,14 @@ ul.more-space, .posts {
 }
 
 li.has-map {
-  overflow: hidden;
   margin-bottom: .6em;
+}
+
+/* Keep each tile inside its own line without clipping the list bullet */
+li.has-map::after {
+  content: "";
+  display: block;
+  clear: both;
 }
 
 .map-tile {
