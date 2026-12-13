@@ -1,3 +1,4 @@
 {
-  "minimaps": true
+  "minimaps": true,
+  "mainClass": "favorites"
 }

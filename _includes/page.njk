@@ -1,7 +1,7 @@
 ---
 layout: default.njk
 ---
-<main>
+<main{% if mainClass %} class="{{ mainClass }}"{% endif %}>
 <a class="muted small" href="/">{{ site.title }}</a>
 <h1>{{ title }}</h1>
 {{ content | safe }}
