@@ -87,9 +87,45 @@ function fit(points, minSpan = 0.006) {
 
 const point = (p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
 
+// Apple refuses a snapshot request whose URL is too long (414): 53 pins in one
+// map failed on the preview (2026-12-12, about 6,100 characters). Apple doesn't
+// publish the limit, so every map stays under a cautious 1,900 characters of
+// settings, which leaves room for the key ids and the signature under 2,048.
+const MAX_QUERY = 1900;
+
+function queryLength(params) {
+  return Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&").length;
+}
+
+// Dots for a wide map. Places so close that their dots would overlap anyway
+// share one dot, and the grid grows until the request fits under MAX_QUERY.
+// Each area keeps its own dots, so colors stay right. On the Bay-wide overview a
+// 0.096-degree cell is about 45 pixels, so merged dots still sit where they belong.
+function dots(points, base) {
+  for (const cell of [0, 0.002, 0.004, 0.008, 0.016, 0.032, 0.048, 0.064, 0.096, 0.128]) {
+    const groups = new Map();
+    for (const p of points) {
+      const key = cell ? `${p.color}|${Math.round(p.lat / cell)}|${Math.round(p.lng / cell)}` : `${p.n}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    }
+    const merged = [...groups.values()].map((g) => ({
+      point: `${(g.reduce((t, p) => t + p.lat, 0) / g.length).toFixed(4)},${(g.reduce((t, p) => t + p.lng, 0) / g.length).toFixed(4)}`,
+      color: g[0].color,
+      markerStyle: "dot",
+    }));
+    const params = { ...base, annotations: JSON.stringify(merged) };
+    if (queryLength(params) <= MAX_QUERY) return params;
+  }
+  throw new Error("Map lab: too many dots for one snapshot, even merged");
+}
+
 // A snapshot entry: its id carries a hash of its settings, so a changed map gets a
 // new image name and old copies in caches never show.
 function snapshot(slug, params) {
+  if (queryLength(params) > MAX_QUERY) {
+    throw new Error(`Map lab: snapshot ${slug} is ${queryLength(params)} characters, over ${MAX_QUERY}`);
+  }
   const hash = crypto.createHash("sha1").update(JSON.stringify(params)).digest("hex").slice(0, 8);
   return { id: `${slug}-${hash}`, params };
 }
@@ -128,19 +164,16 @@ module.exports = function () {
   const places = mapped.flatMap((s) => s.places);
   const snapshots = [];
 
-  // Overview of every place, one dot each.
-  const overviewDots = places.map((p) => ({ point: point(p), color: p.color, markerStyle: "dot" }));
-  const overview = snapshot("overview", {
+  // Overview of every place; dots that would overlap at this scale merge.
+  const overview = snapshot("overview", dots(places, {
     ...fit(places), size: "600x400", scale: 2, t: "mutedStandard", poi: 0, lang: "en-US",
-    annotations: JSON.stringify(overviewDots),
-  });
+  }));
   snapshots.push(overview);
 
   for (const section of mapped) {
-    section.tile = snapshot(`section-${section.slug}`, {
+    section.tile = snapshot(`section-${section.slug}`, dots(section.places, {
       ...fit(section.places), size: "600x360", scale: 2, t: "mutedStandard", poi: 0, lang: "en-US",
-      annotations: JSON.stringify(section.places.map((p) => ({ point: point(p), color: section.color, markerStyle: "dot" }))),
-    });
+    }));
     snapshots.push(section.tile);
 
     // One small tile per list line: a close-up for one place, or all of its places.

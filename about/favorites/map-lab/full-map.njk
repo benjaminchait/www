@@ -94,11 +94,11 @@ eleventyExcludeFromCollections: true
       byNumber.set(String(p.n), a);
       return a;
     });
-    map.addAnnotations(annotations);
-
     const padding = new mapkit.Padding(40, 40, 40, 40);
+    // An area chip shows only that area's pins (the others come off the map).
     const show = (area) => {
       const items = area === "all" ? annotations : annotations.filter((a) => a.data.section === area);
+      map.removeAnnotations(map.annotations);
       map.showItems(items, { animate: true, padding });
       for (const b of document.querySelectorAll(".lab-filters button")) {
         b.setAttribute("aria-pressed", String(b.dataset.area === area));
@@ -116,6 +116,8 @@ eleventyExcludeFromCollections: true
       const button = e.target.closest("button[data-n]");
       const a = button && byNumber.get(button.dataset.n);
       if (!a) return;
+      // A place from another area brings its area back, so its pin is there to open.
+      if (!map.annotations.includes(a)) show(a.data.section);
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       map.setRegionAnimated(new mapkit.CoordinateRegion(a.coordinate, new mapkit.CoordinateSpan(0.006, 0.006)));
       setTimeout(() => { map.selectedAnnotation = a; }, 600);
