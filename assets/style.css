@@ -154,6 +154,24 @@ ul.more-space, .posts {
   }
 }
 
+/* Favorites pages: lists stay lists, but without the dots. The emoji that
+   opens each line does the marking, top-level items line up with the text
+   above them, and nested lists step in. The zero-width ::before keeps Safari
+   announcing them as lists to screen readers, which list-style: none drops. */
+main.favorites ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+main.favorites ul ul {
+  padding-left: 1.5em;
+}
+
+main.favorites li::before {
+  content: "\200B";
+  position: absolute;
+}
+
 /* Mini-maps on the favorites pages (lib/minimaps.js): a small map at the right
    edge of each line that links a place. The top-level list keeps a column on
    its right, and every tile sits in it whatever the nesting. */
