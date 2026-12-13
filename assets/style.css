@@ -154,15 +154,9 @@ ul.more-space, .posts {
   }
 }
 
-/* Mini-maps on the favorites pages (lib/minimaps.js): a map per area, and a
-   small tile beside each line that links a place. */
-.map-area img {
-  width: 100%;
-  height: auto;
-}
-
-/* The tile stands in for the line's bullet, at the same height as the line,
-   so rows keep the list's usual spacing whatever the nesting. */
+/* Mini-maps on the favorites pages (lib/minimaps.js): a small map stands in
+   for the bullet of each line that links a place, as tall as the line, so
+   rows keep the list's usual spacing whatever the nesting. */
 li.has-map {
   position: relative;
   list-style: none;
