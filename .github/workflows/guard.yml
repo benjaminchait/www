@@ -1,0 +1,27 @@
+name: Access guard
+
+on:
+  pull_request:
+    paths:
+      - scripts/access_guard.py
+      - .github/workflows/guard.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/access_guard.py
+      - .github/workflows/guard.yml
+  schedule:
+    # Daily: Cloudflare Access is configured in the dashboard, so no commit shows it changing.
+    - cron: "41 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: benjaminchait.net is public and the workers.dev side doors are behind Access
+        run: python3 scripts/access_guard.py live
