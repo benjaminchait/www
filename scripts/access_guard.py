@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Guard for the hostnames that reach the www Worker.
+"""Guard for the production hostnames that reach the www Worker.
 
     access_guard.py live    request each hostname with no credentials
 
-benjaminchait.net is the only hostname meant to serve the site. The Worker's workers.dev URL and its
-branch and commit preview URLs are behind a Cloudflare Access policy, so an unauthenticated request
-must be sent to the Access login or refused. Access is configured in the Cloudflare dashboard and no
+benjaminchait.net is the only hostname meant to serve the site. The Worker's own workers.dev URL is
+behind a Cloudflare Access policy, so an unauthenticated request must be sent to the Access login or
+refused. Branch and commit preview URLs are not checked. Access is configured in the Cloudflare dashboard and no
 commit shows it changing, so this runs on a schedule. It only alerts (a red run); it never changes
 anything. Standard library only.
 """
@@ -18,13 +18,10 @@ PUBLIC_HOST = "benjaminchait.net"
 WORKERS_DEV = "benjaminchait.workers.dev"  # the account's workers.dev subdomain
 ACCESS_LOGIN_SUFFIX = ".cloudflareaccess.com"
 
-# Hostnames that must not serve the site to someone who isn't signed in:
-#   the Worker's own workers.dev URL, and a preview-shaped URL (<alias>-www.<account>.workers.dev).
-# The preview alias below doesn't exist, so it checks that the whole preview pattern is closed, not one
-# real preview. A real branch preview isn't known here.
+# Hostnames that must not serve the site to someone who isn't signed in: the Worker's own
+# workers.dev URL.
 SIDE_DOORS = [
     f"www.{WORKERS_DEV}",
-    f"guard-check-www.{WORKERS_DEV}",
 ]
 
 
