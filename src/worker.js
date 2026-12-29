@@ -1,4 +1,4 @@
-// Cloudflare Worker: mini-maps, R2 video, proxy/rewrite rules + static asset serving
+// Cloudflare Worker: page counts, mini-maps, R2 video, proxy/rewrite rules + static asset serving
 //
 // Handles proxy routes before falling through to static assets.
 // Static assets (in _site/) are served via the ASSETS binding,
@@ -40,6 +40,34 @@ function analyticsOff(request) {
   return new Response("/* analytics off on this host */", {
     headers: { "Content-Type": "application/javascript", "Cache-Control": "no-store" },
   });
+}
+
+// What _includes/count.js reports, for our own analytics. The pages run beside
+// Plausible and don't wait for this: it answers at once, and the "analytics"
+// Worker counts it afterwards. The visitor's address, browser and rough place come
+// from the request; that Worker uses the first two and doesn't save them.
+const COUNT_PATH = "/count";
+const COUNT_LIMIT = 4000; // characters; a real report is a few hundred
+
+async function countView(request, env, ctx, url) {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+  const counted = url.hostname === ANALYTICS_HOST && request.headers.get("Origin") === `https://${ANALYTICS_HOST}`;
+  if (counted && env.ANALYTICS && Number(request.headers.get("Content-Length") || 0) <= COUNT_LIMIT) {
+    const body = await request.text();
+    const { country, region, city, latitude, longitude, asn, asOrganization, httpProtocol, verifiedBotCategory } = request.cf || {};
+    if (body.length <= COUNT_LIMIT) {
+      ctx.waitUntil(
+        env.ANALYTICS.count({
+          site: ANALYTICS_HOST,
+          body,
+          ip: request.headers.get("CF-Connecting-IP") || "",
+          ua: request.headers.get("User-Agent") || "",
+          cf: { country, region, city, lat: latitude, lon: longitude, asn, org: asOrganization, protocol: httpProtocol, category: verifiedBotCategory },
+        }).catch((e) => console.error(`count: ${e.message}`))
+      );
+    }
+  }
+  return new Response(null, { status: 202, headers: { "Cache-Control": "no-store" } });
 }
 
 // Mini-maps for the favorites pages (lib/minimaps.js). Pages point at
@@ -202,6 +230,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if (path === COUNT_PATH) return countView(request, env, ctx, url);
 
     if (path.startsWith(SNAPSHOT_PREFIX)) {
       return serveSnapshot(request, env, ctx, url, path.slice(SNAPSHOT_PREFIX.length));

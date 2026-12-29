@@ -48,4 +48,6 @@
         endpoint: "/pio/api/event"
     })
   </script>
+  <script{% if page.url == "/404.html" %} data-missing{% endif %}>
+{% include "count.js" %}  </script>
 </head>
