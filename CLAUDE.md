@@ -123,6 +123,7 @@ The site uses a single, minimal CSS file (`assets/style.css`):
 - **Build:** `npm ci && npx @11ty/eleventy` (output dir `_site`)
 - **Hosting:** Cloudflare Workers (static assets via ASSETS binding; worker entry: `src/worker.js`)
 - **Analytics:** Plausible Analytics (privacy-focused), proxied through `src/worker.js`. The proxy only forwards for `benjaminchait.net`; branch and commit previews, the plain `workers.dev` URL and local dev get an inert response, so they don't count as traffic.
+- **Our own analytics:** `_includes/count.js`, inline in every page's `<head>`, reports each page view to `/count` on the same site, beside Plausible while the two are compared. `src/worker.js` answers at once and hands it to a private Worker over the `ANALYTICS` service binding (code in `benjaminchait/www-projects`, `analytics/`). It only counts for `benjaminchait.net`, sets no cookie, and stores nothing in the browser. `localStorage.plausible_ignore = "true"` leaves a browser out of both.
 - **Mini-maps:** the favorites pages (`about/favorites/favorites.json` sets `minimaps: true`) get a small Apple Maps tile at the right edge of each list line that links a place, in one column whatever the nesting. `lib/minimaps.js` reads the coordinates from each Apple Maps link's `ll=` or `coordinate=` value, so a new place needs only its usual link; a link without coordinates (such as a `maps.apple` short link) gets no map. It writes `/maps/snapshots.json`, and `src/worker.js` serves `/maps/snap/<id>-<light|dark>.png` by signing only those listed requests to Apple Maps Web Snapshots with the Worker secrets `APPLE_MAPS_TEAM_ID`, `APPLE_MAPS_KEY_ID` and `APPLE_MAPS_PRIVATE_KEY`, then caching the image at the edge. Pages run no script and visitors never contact Apple. A line that links several places gets a dot for each (ten at most), zoomed to fit them all; the tile links to the first. Apple refuses long requests (414), so the build fails if a map's settings pass 1,700 characters. A map Apple refuses is logged with Apple's error message in the Worker's logs. Without the secrets, maps show as gray tiles.
 - **Video:** `/assets/video/*` is served by `src/worker.js` from the R2 bucket `www-video` (binding `VIDEO`), with Range support. Keys under `originals/` are never served. Responses are cached as immutable, so upload changed files under a new key. Videos are not committed to this repo.
 - **Access guard:** `.github/workflows/guard.yml` runs `scripts/access_guard.py live` daily (and when the script changes). With no credentials, `benjaminchait.net` must answer 200 on `/` and 404 on unknown paths, and the Worker's `workers.dev` URL must send you to the Cloudflare Access login, refuse you, or not exist. Preview URLs aren't checked. A red run means the site may be offline or a side door may be open: check Access in the Cloudflare dashboard first. It only alerts; it changes nothing. Python 3 standard library only.
@@ -160,7 +161,8 @@ From the project README:
 - `.github/workflows/guard.yml`, `scripts/access_guard.py` - Daily check that the site is public and the `workers.dev` URL is behind Access
 - `lychee.toml` - Link checker settings and exclusions
 - `.github/workflows/dependabot-auto-merge.yml` - Enables auto-merge on Dependabot npm patch/minor PRs (needs repo auto-merge on and `build` as a required check on `main`)
-- `src/worker.js` - Cloudflare Worker: mini-map images, R2 video, proxy rules (Plausible, newsletter), then falls through to ASSETS
+- `_includes/count.js` - Our own page counter, inlined by `head.njk`
+- `src/worker.js` - Cloudflare Worker: page counts (`/count`), mini-map images, R2 video, proxy rules (Plausible, newsletter), then falls through to ASSETS
 - `lib/minimaps.js` - Markdown plugin that adds the favorites pages' mini-maps and writes `/maps/snapshots.json`
 - `_data/site.json` - Site title, URL, description, social usernames
 - `_posts/_posts.json` - Default layout and tags for all blog posts
@@ -175,7 +177,7 @@ Always use Pacific Time (`America/Los_Angeles`) for any dates or timestamps. Pos
 
 ## Things to Avoid
 
-- Do not add JavaScript beyond the existing Plausible analytics snippet
+- Do not add JavaScript beyond the two analytics scripts (Plausible's snippet and `_includes/count.js`)
 - Do not introduce CSS frameworks or preprocessors; the site uses a single minimal CSS file
 - Do not change the permalink structure for existing posts (many redirects depend on `/archives/slug`)
 - Do not commit large unoptimized images; resize to 1280px width first

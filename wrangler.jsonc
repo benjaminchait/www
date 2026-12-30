@@ -20,6 +20,15 @@
       "bucket_name": "www-video"
     }
   ],
+  // Our own analytics, a private Worker: it has no address, so only a binding
+  // reaches it. Not in Previews, which don't count.
+  "services": [
+    {
+      "binding": "ANALYTICS",
+      "service": "analytics",
+      "entrypoint": "Count"
+    }
+  ],
   // Branch builds run `wrangler preview`, and Previews don't inherit
   // production bindings. They read videos from the same bucket as the live
   // site (the Worker only ever reads from it).
