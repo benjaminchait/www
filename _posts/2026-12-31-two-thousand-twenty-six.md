@@ -1,6 +1,6 @@
 ---
 title: Two thousand twenty six
-description: A year that felt like much more
+description: A year that felt much longer, and fuller
 published: true
 date: 2026-12-31T20:25:00-08:00
 location: Berkeley, California, United States of America
